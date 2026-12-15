@@ -60,6 +60,7 @@
     var dragEngine = null;
     var dragMatter = null;
     var dragCanvas = null;
+    var dragScrollLocked = false;
 
     function cancelDragInteraction() {
       try {
@@ -70,6 +71,10 @@
       dragConstraint = null;
       dragBody = null;
       if (dragCanvas) dragCanvas.classList.remove('dragging');
+      if (dragScrollLocked) {
+        dragScrollLocked = false;
+        if (typeof window.unlockInteractionScroll === 'function') window.unlockInteractionScroll();
+      }
     }
 
     function setPhysicsRunning(on) {
@@ -157,14 +162,20 @@
           dragBody = body;
           M.World.add(engine.world, dragConstraint);
           render.canvas.classList.add('dragging');
+          try { render.canvas.setPointerCapture(evt.pointerId); } catch (e) {}
+          if (typeof window.lockInteractionScroll === 'function') {
+            window.lockInteractionScroll();
+            dragScrollLocked = true;
+          }
         }, { passive: false });
 
         window.addEventListener('pointermove', function(evt) {
           if (!dragConstraint) return;
           evt.preventDefault();
           var point = getJarWorldPoint(evt);
-          dragConstraint.pointA.x = point.x;
-          dragConstraint.pointA.y = point.y;
+          // Keep the dragged money strictly inside the jar even if the finger leaves it
+          dragConstraint.pointA.x = Math.max(35, Math.min(265, point.x));
+          dragConstraint.pointA.y = Math.max(42, Math.min(328, point.y));
         }, { passive: false });
 
         window.addEventListener('pointerup', cancelDragInteraction);
@@ -361,11 +372,13 @@
       }
     }
 
-    function spawnSingleCurrency(amount) {
+    function spawnSingleCurrency(amount, spawnX) {
       if (!engine || !window.Matter) return;
       var M = window.Matter;
       isOrganizedMode = false;
-      var startX = 150 + (Math.random() * 20 - 10);
+      var startX = (typeof spawnX === 'number' && !isNaN(spawnX))
+        ? Math.max(60, Math.min(240, spawnX))
+        : (150 + (Math.random() * 20 - 10));
       var startY = 35;
       var conf = CURRENCY_CONFIG[amount];
       if (!conf) return;

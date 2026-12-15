@@ -218,7 +218,18 @@
       var toggle = document.getElementById('directInteractionToggle');
       if (toggle) toggle.checked = on;
       var hint = document.getElementById('jarInteractionHint');
-      if (hint) hint.style.display = (on && state.activeKidId) ? 'flex' : 'none';
+      if (hint) {
+        hint.style.display = (on && state.activeKidId) ? 'flex' : 'none';
+        hint.textContent = on ? '✋ اضغط ٣ ثوانٍ على ورقة ثم اسحبها إلى الجرة • وحرّك النقود بداخلها' : '';
+      }
+      var shelfHint = document.getElementById('depositShelfHint');
+      if (shelfHint) {
+        shelfHint.textContent = on
+          ? '🪙 اضغط مطولاً ٣ ثوانٍ على العملة ثم اسحبها إلى داخل الجرة:'
+          : '🪙 انقر على العملة للإيداع الفوري في السحابة والجار:';
+      }
+      var childView = document.getElementById('childView');
+      if (childView) childView.classList.toggle('direct-mode', on);
       var canvas = document.querySelector('#physicsContainer canvas');
       if (canvas) {
         canvas.style.touchAction = on ? 'none' : '';
@@ -235,8 +246,9 @@
       try {
         localStorage.setItem('kp_direct_interaction', state.directInteraction ? 'true' : 'false');
       } catch (e) {}
-      if (!state.directInteraction && typeof cancelDragInteraction === 'function') {
-        cancelDragInteraction();
+      if (!state.directInteraction) {
+        if (typeof cancelDragInteraction === 'function') cancelDragInteraction();
+        if (typeof cancelShelfInteraction === 'function') cancelShelfInteraction();
       }
       window.syncDirectInteractionUI();
       window.showStatusToast(state.directInteraction ? 'تم تشغيل التفاعل المباشر ✋' : 'تم إيقاف التفاعل المباشر');

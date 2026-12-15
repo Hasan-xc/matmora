@@ -1,7 +1,7 @@
     // --- 10. CRUD Operations ---
 
     // A. Instant Optimistic Deposit
-    window.depositMoney = function(amount) {
+    window.depositMoney = function(amount, dropX) {
       if (!state.isAdmin) {
         alert('الإيداع متاح للأدمن فقط!');
         return;
@@ -36,7 +36,7 @@
       saveToCache();
 
       playAudioTone(amount === 1 ? 'coin' : 'note');
-      spawnSingleCurrency(amount);
+      spawnSingleCurrency(amount, dropX);
       refreshActiveChildView(true);
       window.showStatusToast('تم إيداع ' + amount + ' ₺ 🪙');
       if (typeof checkGoalCelebration === 'function') {

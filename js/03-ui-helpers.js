@@ -27,6 +27,31 @@
       document.getElementById('adminDrawer').style.display = 'none';
     };
 
+    // Prevent page scrolling / rubber-band movement while direct interaction is active
+    var _interactionLockCount = 0;
+    window.lockInteractionScroll = function() {
+      _interactionLockCount++;
+      document.documentElement.classList.add('interaction-locked');
+      document.body.classList.add('interaction-locked');
+    };
+    window.unlockInteractionScroll = function() {
+      _interactionLockCount = Math.max(0, _interactionLockCount - 1);
+      if (_interactionLockCount === 0) {
+        document.documentElement.classList.remove('interaction-locked');
+        document.body.classList.remove('interaction-locked');
+      }
+    };
+    window.addEventListener('touchmove', function(e) {
+      if (document.body && document.body.classList.contains('interaction-locked')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+    window.addEventListener('gesturestart', function(e) {
+      if (document.body && document.body.classList.contains('interaction-locked')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     window.showStatusToast = function(msg, isError) {
       var toast = document.getElementById('statusToast');
       var text = document.getElementById('statusToastMsg');

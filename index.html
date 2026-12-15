@@ -179,53 +179,53 @@
       <!-- 🌟 Currency Shelf (Admin Only) -->
       <div id="adminDepositShelf" style="display: none;" class="flex flex-col items-center">
         <span class="text-[11px] font-black text-white/90 mb-1 flex items-center gap-1">
-          <span>🪙 انقر على العملة للإيداع الفوري في السحابة والجار:</span>
+          <span id="depositShelfHint">🪙 انقر على العملة للإيداع الفوري في السحابة والجار:</span>
         </span>
 
         <div class="w-full flex items-center gap-3 overflow-x-auto py-2.5 px-2 no-scrollbar scroll-smooth" id="depositCoinsContainer">
-          <div onclick="depositMoney(1)" class="money-shelf-item" title="1 ليرة">
+          <div onclick="handleShelfMoneyClick(event, 1)" data-amount="1" class="money-shelf-item" title="1 ليرة">
             <div class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-300 via-amber-500 to-amber-700 border-2 border-slate-200 flex flex-col items-center justify-center text-amber-950 font-black shadow-lg">
               <span class="text-[7px] leading-none">☪</span>
               <span class="text-base leading-none">1</span>
               <span class="text-[6px] leading-none">LİRA</span>
             </div>
           </div>
-          <div onclick="depositMoney(5)" class="money-shelf-item" title="5 ليرات">
+          <div onclick="handleShelfMoneyClick(event, 5)" data-amount="5" class="money-shelf-item" title="5 ليرات">
             <div class="w-24 h-12 rounded-md bg-gradient-to-br from-[#581c87] via-[#7e22ce] to-[#3b0764] border border-white/40 p-1 flex flex-col justify-between text-purple-100 shadow-lg">
               <div class="flex justify-between text-[7px] font-bold"><span>TCMB</span><span>5 ₺</span></div>
               <div class="text-base font-black text-center">5</div>
               <div class="text-[5px] text-purple-200">BEŞ LİRA</div>
             </div>
           </div>
-          <div onclick="depositMoney(10)" class="money-shelf-item" title="10 ليرات (+1 ⭐)">
+          <div onclick="handleShelfMoneyClick(event, 10)" data-amount="10" class="money-shelf-item" title="10 ليرات (+1 ⭐)">
             <div class="w-24 h-12 rounded-md bg-gradient-to-br from-[#9f1239] via-[#e11d48] to-[#881337] border border-white/40 p-1 flex flex-col justify-between text-rose-100 shadow-lg">
               <div class="flex justify-between text-[7px] font-bold"><span>TCMB</span><span>10 ₺</span></div>
               <div class="text-base font-black text-center">10</div>
               <div class="text-[5px] text-rose-200">ON LİRA</div>
             </div>
           </div>
-          <div onclick="depositMoney(20)" class="money-shelf-item" title="20 ليرة (+2 ⭐)">
+          <div onclick="handleShelfMoneyClick(event, 20)" data-amount="20" class="money-shelf-item" title="20 ليرة (+2 ⭐)">
             <div class="w-24 h-12 rounded-md bg-gradient-to-br from-[#065f46] via-[#059669] to-[#064e3b] border border-white/40 p-1 flex flex-col justify-between text-emerald-100 shadow-lg">
               <div class="flex justify-between text-[7px] font-bold"><span>TCMB</span><span>20 ₺</span></div>
               <div class="text-base font-black text-center">20</div>
               <div class="text-[5px] text-emerald-200">YİRMİ LİRA</div>
             </div>
           </div>
-          <div onclick="depositMoney(50)" class="money-shelf-item" title="50 ليرة (+5 ⭐)">
+          <div onclick="handleShelfMoneyClick(event, 50)" data-amount="50" class="money-shelf-item" title="50 ليرة (+5 ⭐)">
             <div class="w-24 h-12 rounded-md bg-gradient-to-br from-[#9a3412] via-[#ea580c] to-[#7c2d12] border border-white/40 p-1 flex flex-col justify-between text-orange-100 shadow-lg">
               <div class="flex justify-between text-[7px] font-bold"><span>TCMB</span><span>50 ₺</span></div>
               <div class="text-base font-black text-center">50</div>
               <div class="text-[5px] text-orange-200">ELLİ LİRA</div>
             </div>
           </div>
-          <div onclick="depositMoney(100)" class="money-shelf-item" title="100 ليرة (+10 ⭐)">
+          <div onclick="handleShelfMoneyClick(event, 100)" data-amount="100" class="money-shelf-item" title="100 ليرة (+10 ⭐)">
             <div class="w-24 h-12 rounded-md bg-gradient-to-br from-[#0369a1] via-[#0284c7] to-[#075985] border border-white/40 p-1 flex flex-col justify-between text-sky-100 shadow-lg">
               <div class="flex justify-between text-[7px] font-bold"><span>TCMB</span><span>100 ₺</span></div>
               <div class="text-base font-black text-center">100</div>
               <div class="text-[5px] text-sky-200">YÜZ LİRA</div>
             </div>
           </div>
-          <div onclick="depositMoney(200)" class="money-shelf-item" title="200 ليرة (+20 ⭐)">
+          <div onclick="handleShelfMoneyClick(event, 200)" data-amount="200" class="money-shelf-item" title="200 ليرة (+20 ⭐)">
             <div class="w-24 h-12 rounded-md bg-gradient-to-br from-[#86198f] via-[#c026d3] to-[#701a75] border border-white/40 p-1 flex flex-col justify-between text-fuchsia-100 shadow-lg">
               <div class="flex justify-between text-[7px] font-bold"><span>TCMB 👑</span><span>200 ₺</span></div>
               <div class="text-base font-black text-center">200</div>
@@ -237,7 +237,7 @@
 
       <!-- 🏺 The Glass Jar Container -->
       <div class="flex flex-col items-center relative">
-        <div class="jar-lid"></div>
+        <div class="jar-lid" id="jarLid"></div>
         <div class="jar-neck"></div>
         
         <div id="activeJarWrapper" class="glass-jar-wrapper w-[300px] h-[350px] relative">
@@ -656,5 +656,6 @@
   <script src="js/11-admin-tables.js"></script>
   <script src="js/12-boot.js"></script>
   <script src="js/13-features.js"></script>
+  <script src="js/14-direct-interaction.js"></script>
 </body>
 </html>
