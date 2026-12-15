@@ -12,49 +12,64 @@
       return document.getElementById('activeJarWrapper');
     }
 
+    var jarLidState = 'closed'; // closed | open | closing
+
+    function getLidTransitionMs() {
+      var lid = getJarLidElement();
+      var ms = 600;
+      try {
+        if (lid && window.getComputedStyle) {
+          var duration = window.getComputedStyle(lid).transitionDuration || '';
+          var first = String(duration).split(',')[0].trim();
+          if (first) {
+            var value = parseFloat(first);
+            if (isFinite(value)) {
+              ms = first.indexOf('ms') !== -1 ? value : value * 1000;
+            }
+          }
+        }
+      } catch (e) {}
+      if (!isFinite(ms) || ms < 0) ms = 600;
+      return ms;
+    }
+
     function openJarLid() {
+      if (jarLidState === 'open') return;
+      jarLidState = 'open';
+
       var lid = getJarLidElement();
       var wrapper = getJarWrapperElement();
       var neck = document.querySelector('.jar-neck');
       if (lid) lid.classList.add('open');
       if (neck) neck.classList.add('open');
       if (wrapper) wrapper.classList.add('jar-mouth-glow');
+
+      if (window.JarLidSound && typeof window.JarLidSound.playOpen === 'function') {
+        window.JarLidSound.playOpen();
+      }
     }
 
     function closeJarLid() {
+      if (jarLidState !== 'open') return;
+      jarLidState = 'closing';
+
       var lid = getJarLidElement();
       var wrapper = getJarWrapperElement();
       var neck = document.querySelector('.jar-neck');
       if (lid) lid.classList.remove('open');
       if (neck) neck.classList.remove('open');
       if (wrapper) wrapper.classList.remove('jar-mouth-glow');
-    }
 
-    function playLidOpenSound() {
-      try {
-        var ctx = (typeof audioCtx !== 'undefined' && audioCtx) ? audioCtx : null;
-        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
-          ctx = new (window.AudioContext || window.webkitAudioContext)();
-          audioCtx = ctx;
-        }
-        if (!ctx) return;
-        if (ctx.state === 'suspended') ctx.resume();
-        var now = ctx.currentTime;
-        [659.25, 880, 1318.51].forEach(function(freq, idx) {
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          var t = now + idx * 0.07;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.085, t + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.38);
+      var delay = getLidTransitionMs();
+      if (window.JarLidSound && typeof window.JarLidSound.startClose === 'function') {
+        window.JarLidSound.startClose(delay, function() {
+          if (jarLidState === 'closing') jarLidState = 'closed';
         });
-      } catch (e) {}
+      } else {
+        setTimeout(function() {
+          if (jarLidState === 'closing') jarLidState = 'closed';
+        }, delay);
+      }
     }
 
     function createDragGhost(item, amount, clientX, clientY) {
@@ -223,7 +238,6 @@
         item.classList.remove('holding');
         item.classList.add('selected-source');
         openJarLid();
-        playLidOpenSound();
         var ghost = createDragGhost(item, amount, press.x, press.y);
         press.selection = { ghost: ghost, insideJar: false };
         updateShelfGhostPosition(press, press.x, press.y);
