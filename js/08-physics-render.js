@@ -55,6 +55,22 @@
 
     var engine = null, render = null, runner = null;
     var physicsActive = true;
+    var dragConstraint = null;
+    var dragBody = null;
+    var dragEngine = null;
+    var dragMatter = null;
+    var dragCanvas = null;
+
+    function cancelDragInteraction() {
+      try {
+        if (dragConstraint && dragEngine && dragMatter) {
+          dragMatter.World.remove(dragEngine.world, dragConstraint);
+        }
+      } catch (e) {}
+      dragConstraint = null;
+      dragBody = null;
+      if (dragCanvas) dragCanvas.classList.remove('dragging');
+    }
 
     function setPhysicsRunning(on) {
       if (!engine || !render || !runner || !window.Matter) return;
@@ -95,6 +111,65 @@
         M.Render.run(render);
         runner = M.Runner.create();
         M.Runner.run(runner, engine);
+
+        dragEngine = engine;
+        dragMatter = M;
+        dragCanvas = render.canvas;
+
+        function getJarWorldPoint(evt) {
+          var canvas = render.canvas;
+          var rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return { x: 0, y: 0 };
+          return {
+            x: ((evt.clientX - rect.left) / rect.width) * 300,
+            y: ((evt.clientY - rect.top) / rect.height) * 350
+          };
+        }
+
+        function findDraggableBody(point) {
+          var draggable = engine.world.bodies.filter(function(b) {
+            return !b.isStatic && b.denomination;
+          });
+          if (!draggable.length) return null;
+          var found = M.Query.point(draggable, point);
+          if (!found || !found.length) return null;
+          return found[found.length - 1];
+        }
+
+        render.canvas.addEventListener('pointerdown', function(evt) {
+          if (!state.directInteraction || isOrganizedMode) return;
+          if (evt.pointerType === 'mouse' && evt.button !== 0) return;
+          var point = getJarWorldPoint(evt);
+          var body = findDraggableBody(point);
+          if (!body) return;
+          evt.preventDefault();
+          cancelDragInteraction();
+          var relPoint = M.Vector.rotate(M.Vector.sub(point, body.position), -body.angle);
+          dragConstraint = M.Constraint.create({
+            pointA: point,
+            bodyB: body,
+            pointB: relPoint,
+            stiffness: 0.22,
+            damping: 0.12,
+            length: 0,
+            render: { visible: false }
+          });
+          dragBody = body;
+          M.World.add(engine.world, dragConstraint);
+          render.canvas.classList.add('dragging');
+        }, { passive: false });
+
+        window.addEventListener('pointermove', function(evt) {
+          if (!dragConstraint) return;
+          evt.preventDefault();
+          var point = getJarWorldPoint(evt);
+          dragConstraint.pointA.x = point.x;
+          dragConstraint.pointA.y = point.y;
+        }, { passive: false });
+
+        window.addEventListener('pointerup', cancelDragInteraction);
+        window.addEventListener('pointercancel', cancelDragInteraction);
+        window.addEventListener('blur', cancelDragInteraction);
 
         var wallOpts = { isStatic: true, render: { visible: false } };
         var ground = M.Bodies.rectangle(150, 360, 400, 50, wallOpts);
@@ -320,6 +395,7 @@
 
     function clearJarPhysics() {
       if (!engine || !window.Matter) return;
+      cancelDragInteraction();
       var M = window.Matter;
       var bodiesToRemove = engine.world.bodies.filter(function(b) { return !b.isStatic; });
       bodiesToRemove.forEach(function(b) { M.World.remove(engine.world, b); });

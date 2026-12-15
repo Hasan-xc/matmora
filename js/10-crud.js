@@ -16,6 +16,7 @@
         return;
       }
 
+      var balanceBefore = calculateActiveBalance(activeKid.id);
       var newTxId = generateUUID();
       var newTx = {
         id: newTxId,
@@ -28,6 +29,7 @@
       };
 
       state.transactions.push(newTx);
+      var balanceAfter = calculateActiveBalance(activeKid.id);
       var oldStars = activeKid.stars || 0;
       var newStars = calculateKidStars(activeKid.id);
       activeKid.stars = newStars;
@@ -37,6 +39,9 @@
       spawnSingleCurrency(amount);
       refreshActiveChildView(true);
       window.showStatusToast('تم إيداع ' + amount + ' ₺ 🪙');
+      if (typeof checkGoalCelebration === 'function') {
+        checkGoalCelebration(activeKid.id, balanceBefore, balanceAfter);
+      }
 
       (async function() {
         try {
@@ -174,7 +179,9 @@
       if (e && e.preventDefault) e.preventDefault();
 
       var name = document.getElementById('kidNameInput').value.trim();
-      var theme = document.querySelector('input[name="genderTheme"]:checked') ? document.querySelector('input[name="genderTheme"]:checked').value : 'boy';
+      var themeInput = document.getElementById('kidThemeInput');
+      var theme = themeInput ? themeInput.value : (document.querySelector('input[name="genderTheme"]:checked') ? document.querySelector('input[name="genderTheme"]:checked').value : 'boy');
+      var avatarInput = document.getElementById('kidAvatarInput');
       var goal = parseFloat(document.getElementById('kidGoalInput').value) || 0;
 
       if (!name) {
@@ -183,11 +190,12 @@
       }
 
       var avatarMap = { boy: '👦', girl: '👧', green: '🦁' };
+      var chosenAvatar = avatarInput && avatarInput.value.trim() ? avatarInput.value.trim() : (avatarMap[theme] || '👦');
       var newKidId = generateUUID();
       var newKid = {
         id: newKidId,
         name: name,
-        avatar: avatarMap[theme] || '👦',
+        avatar: chosenAvatar,
         theme: theme,
         goal: goal,
         stars: 0,
@@ -200,6 +208,7 @@
       window.hideModal('addKidModal');
       document.getElementById('kidNameInput').value = '';
       document.getElementById('kidGoalInput').value = '';
+      if (typeof resetAddKidPickers === 'function') resetAddKidPickers();
 
       renderShelfView();
       window.openChildView(newKid.id);
@@ -244,10 +253,14 @@
 
       document.getElementById('editKidNameInput').value = kid.name;
       document.getElementById('editKidGoalInput').value = kid.goal || '';
-      
-      var radios = document.getElementsByName('editGenderTheme');
-      for (var i = 0; i < radios.length; i++) {
-        radios[i].checked = (radios[i].value === (kid.theme || 'boy'));
+
+      if (typeof prepareEditKidPickers === 'function') {
+        prepareEditKidPickers(kid);
+      } else {
+        var radios = document.getElementsByName('editGenderTheme');
+        for (var i = 0; i < radios.length; i++) {
+          radios[i].checked = (radios[i].value === (kid.theme || 'boy'));
+        }
       }
     };
 
@@ -260,10 +273,11 @@
 
       var newName = document.getElementById('editKidNameInput').value.trim();
       var newGoal = parseFloat(document.getElementById('editKidGoalInput').value) || 0;
-      var themeRadio = document.querySelector('input[name="editGenderTheme"]:checked');
-      var newTheme = themeRadio ? themeRadio.value : 'boy';
+      var editThemeInput = document.getElementById('editKidThemeInput');
+      var newTheme = editThemeInput ? editThemeInput.value : (document.querySelector('input[name="editGenderTheme"]:checked') ? document.querySelector('input[name="editGenderTheme"]:checked').value : (kid.theme || 'boy'));
+      var editAvatarInput = document.getElementById('editKidAvatarInput');
       var avatarMap = { boy: '👦', girl: '👧', green: '🦁' };
-      var newAvatar = avatarMap[newTheme] || '👦';
+      var newAvatar = editAvatarInput && editAvatarInput.value.trim() ? editAvatarInput.value.trim() : (avatarMap[newTheme] || kid.avatar || '👦');
 
       if (!newName) {
         alert('الاسم مطلوب!');

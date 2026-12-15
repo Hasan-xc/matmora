@@ -5,6 +5,7 @@
       renderShelfView();
       updateAdminUI();
       initMatterPhysics();
+      if (typeof syncDirectInteractionUI === 'function') syncDirectInteractionUI();
       if (!state.activeKidId) setPhysicsRunning(false);
       document.addEventListener('visibilitychange', function() {
         if (document.hidden) setPhysicsRunning(false);

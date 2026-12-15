@@ -233,5 +233,6 @@
         if (adminShelf) adminShelf.style.display = 'none';
         if (adminActions) adminActions.style.display = 'none';
       }
+      if (typeof syncDirectInteractionUI === 'function') syncDirectInteractionUI();
     }
 

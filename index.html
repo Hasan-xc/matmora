@@ -135,7 +135,7 @@
         </button>
 
         <div class="flex items-center gap-2 bg-white/20 px-4 py-1.5 rounded-2xl backdrop-blur-md border border-white/30">
-          <span id="childAvatar" class="text-2xl">👦</span>
+          <span id="childAvatar" class="text-3xl">👦</span>
           <span id="childName" class="font-black text-sm">محمد</span>
           <span id="childStarsBadge" class="bg-amber-400 text-slate-950 font-black text-xs px-2 py-0.5 rounded-full shadow">⭐ 0</span>
         </div>
@@ -244,6 +244,7 @@
           <div id="physicsContainer" class="w-[300px] h-[350px]"></div>
           <div class="absolute inset-y-4 left-3 w-5 bg-gradient-to-r from-white/20 to-transparent rounded-full pointer-events-none blur-[1px]"></div>
         </div>
+        <div id="jarInteractionHint" class="interaction-hint">✋ اسحب النقود داخل الجرة بإصبعك أو بالماوس</div>
 
         <!-- Action Buttons -->
         <div class="flex gap-2.5 mt-3 w-[300px]">
@@ -306,8 +307,8 @@
         <button type="button" onclick="closeAdminDrawer()" class="text-white/60 hover:text-white text-lg font-bold cursor-pointer">✕</button>
       </div>
 
-      <div class="space-y-2 text-xs font-bold">
-        <button type="button" onclick="showModal('addKidModal'); closeAdminDrawer()" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 flex items-center gap-2.5 border border-white/5 cursor-pointer">
+      <div class="space-y-2 text-xs font-bold admin-drawer-scroll">
+        <button type="button" onclick="openAddKidModal(); closeAdminDrawer()" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 flex items-center gap-2.5 border border-white/5 cursor-pointer">
           <span>➕</span> إضافة مطمورة جديدة
         </button>
 
@@ -330,6 +331,22 @@
         <button type="button" onclick="showModal('changePassModal'); closeAdminDrawer()" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 flex items-center gap-2.5 border border-white/5 cursor-pointer">
           <span>🔑</span> تغيير كلمة السر
         </button>
+
+        <div class="admin-settings-box">
+          <div class="admin-settings-title">⚙️ الإعدادات</div>
+          <div class="space-y-2">
+            <button type="button" onclick="openAppearanceModal(); closeAdminDrawer()" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 flex items-center gap-2.5 border border-white/5 cursor-pointer">
+              <span>🎨</span> الأفاتار والثيمات
+            </button>
+            <label class="settings-toggle-row">
+              <span>✋ التفاعل المباشر (سحب النقود)</span>
+              <input type="checkbox" id="directInteractionToggle" onchange="setDirectInteraction(this.checked)">
+            </label>
+            <button type="button" onclick="previewGoalCelebration(); closeAdminDrawer()" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 flex items-center gap-2.5 border border-white/5 cursor-pointer">
+              <span>🎉</span> تجربة احتفال الهدف
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -375,7 +392,7 @@
 
   <!-- 2. Edit Kid Modal -->
   <div id="editKidModal" class="app-modal">
-    <div class="bg-slate-900 border border-white/20 rounded-3xl p-5 w-full max-w-sm shadow-2xl text-white">
+    <div class="bg-slate-900 border border-white/20 rounded-3xl p-5 w-full max-w-sm shadow-2xl text-white modal-scroll-card no-scrollbar">
       <h3 class="text-lg font-black text-amber-400 mb-3 flex items-center gap-2">
         <span>✏️</span> تعديل بيانات المطمورة
       </h3>
@@ -391,27 +408,18 @@
         </div>
 
         <div class="mb-3">
-          <label class="block text-xs text-white/70 mb-1">المظهر / الثيم</label>
-          <div class="grid grid-cols-3 gap-2 text-xs font-bold text-center">
-            <label class="cursor-pointer">
-              <input type="radio" name="editGenderTheme" value="boy" class="peer sr-only">
-              <div class="p-2 rounded-xl bg-slate-800 peer-checked:bg-sky-500 peer-checked:text-white border border-white/10">
-                👦 ولد
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="editGenderTheme" value="girl" class="peer sr-only">
-              <div class="p-2 rounded-xl bg-slate-800 peer-checked:bg-pink-500 peer-checked:text-white border border-white/10">
-                👧 بنت
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="editGenderTheme" value="green" class="peer sr-only">
-              <div class="p-2 rounded-xl bg-slate-800 peer-checked:bg-emerald-500 peer-checked:text-white border border-white/10">
-                🦁 بطل
-              </div>
-            </label>
+          <label class="picker-section-label">الأفاتار</label>
+          <div class="avatar-preview-row">
+            <span id="editKidAvatarPreview" class="avatar-preview-big">👦</span>
           </div>
+          <div id="editKidAvatarPicker" class="avatar-picker-grid"></div>
+          <input type="hidden" id="editKidAvatarInput" value="👦">
+        </div>
+
+        <div class="mb-3">
+          <label class="picker-section-label">المظهر / الثيم</label>
+          <div id="editKidThemePicker" class="theme-picker-grid"></div>
+          <input type="hidden" id="editKidThemeInput" value="boy">
         </div>
 
         <div class="mb-4">
@@ -422,6 +430,41 @@
         <div class="flex justify-end gap-2 text-xs font-bold">
           <button type="button" onclick="hideModal('editKidModal')" class="px-4 py-2 rounded-xl text-white/60 cursor-pointer">إلغاء</button>
           <button type="submit" id="editKidSubmitBtn" class="bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl cursor-pointer hover:bg-amber-300">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2.b Appearance / Admin Customization Modal -->
+  <div id="appearanceModal" class="app-modal">
+    <div class="bg-slate-900 border border-white/20 rounded-3xl p-5 w-full max-w-sm shadow-2xl text-white modal-scroll-card no-scrollbar">
+      <h3 class="text-lg font-black text-amber-400 mb-3 flex items-center gap-2">
+        <span>🎨</span> الأفاتار والثيمات
+      </h3>
+      <form onsubmit="handleSaveAppearance(event)">
+        <div class="mb-3">
+          <label class="block text-xs text-white/70 mb-1">اختر الطفل</label>
+          <select id="appearanceKidSelect" onchange="populateAppearanceFields()" class="w-full bg-slate-800 border border-white/20 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+        </div>
+
+        <div class="mb-3">
+          <label class="picker-section-label">اختر الأفاتار (للمشرف فقط)</label>
+          <div class="avatar-preview-row">
+            <span id="appearanceAvatarPreview" class="avatar-preview-big">👦</span>
+          </div>
+          <div id="appearanceAvatarPicker" class="avatar-picker-grid"></div>
+          <input type="hidden" id="appearanceAvatarInput" value="👦">
+        </div>
+
+        <div class="mb-4">
+          <label class="picker-section-label">اختر الثيم الأسطوري</label>
+          <div id="appearanceThemePicker" class="theme-picker-grid"></div>
+          <input type="hidden" id="appearanceThemeInput" value="boy">
+        </div>
+
+        <div class="flex justify-end gap-2 text-xs font-bold">
+          <button type="button" onclick="hideModal('appearanceModal')" class="px-4 py-2 rounded-xl text-white/60 cursor-pointer">إلغاء</button>
+          <button type="submit" class="bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl cursor-pointer hover:bg-amber-300">حفظ المظهر ✨</button>
         </div>
       </form>
     </div>
@@ -469,7 +512,7 @@
 
   <!-- 5. Add Kid Modal -->
   <div id="addKidModal" class="app-modal">
-    <div class="bg-slate-900 border border-white/20 rounded-3xl p-5 w-full max-w-sm shadow-2xl text-white">
+    <div class="bg-slate-900 border border-white/20 rounded-3xl p-5 w-full max-w-sm shadow-2xl text-white modal-scroll-card no-scrollbar">
       <h3 class="text-lg font-black text-amber-400 mb-3 flex items-center gap-2">
         <span>➕</span> إضافة مطمورة جديدة
       </h3>
@@ -479,27 +522,17 @@
           <input type="text" id="kidNameInput" required placeholder="مثلاً: صوفيا، يوسف..." class="w-full bg-slate-800 border border-white/20 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
         </div>
         <div class="mb-3">
-          <label class="block text-xs text-white/70 mb-1">اختر الثيم والمظهر</label>
-          <div class="grid grid-cols-3 gap-2 text-xs font-bold text-center">
-            <label class="cursor-pointer">
-              <input type="radio" name="genderTheme" value="boy" checked class="peer sr-only">
-              <div class="p-2 rounded-xl bg-slate-800 peer-checked:bg-sky-500 peer-checked:text-white border border-white/10">
-                👦 ولد (أزرق)
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="genderTheme" value="girl" class="peer sr-only">
-              <div class="p-2 rounded-xl bg-slate-800 peer-checked:bg-pink-500 peer-checked:text-white border border-white/10">
-                👧 بنت (وردي)
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="genderTheme" value="green" class="peer sr-only">
-              <div class="p-2 rounded-xl bg-slate-800 peer-checked:bg-emerald-500 peer-checked:text-white border border-white/10">
-                🦁 بطل (أخضر)
-              </div>
-            </label>
+          <label class="picker-section-label">اختر الأفاتار (للمشرف فقط)</label>
+          <div class="avatar-preview-row">
+            <span id="kidAvatarPreview" class="avatar-preview-big">👦</span>
           </div>
+          <div id="kidAvatarPicker" class="avatar-picker-grid"></div>
+          <input type="hidden" id="kidAvatarInput" value="👦">
+        </div>
+        <div class="mb-3">
+          <label class="picker-section-label">اختر الثيم والمظهر</label>
+          <div id="kidThemePicker" class="theme-picker-grid"></div>
+          <input type="hidden" id="kidThemeInput" value="boy">
         </div>
         <div class="mb-5">
           <label class="block text-xs text-white/70 mb-1">هدف التوفير (TL)</label>
@@ -584,6 +617,27 @@
     </div>
   </div>
 
+  <!-- Goal Reached Celebration Overlay -->
+  <div id="goalCelebration" class="goal-celebration" aria-hidden="true" onclick="hideGoalCelebration()">
+    <div class="celebration-rays"></div>
+    <div class="celebration-spark s1">✨</div>
+    <div class="celebration-spark s2">⭐</div>
+    <div class="celebration-spark s3">🎊</div>
+    <div class="celebration-spark s4">✨</div>
+    <div class="celebration-content">
+      <div class="celebration-avatar-wrap">
+        <div class="celebration-glow"></div>
+        <div class="celebration-crown">👑</div>
+        <div id="celebrationAvatar" class="celebration-avatar">👦</div>
+      </div>
+      <div class="celebration-badge">🏆 الجائزة الكبرى 🏆</div>
+      <h2 id="celebrationTitle" class="celebration-title">أحسنت! وصلت لهدفك</h2>
+      <p id="celebrationSub" class="celebration-sub"></p>
+      <div class="celebration-stars">✨ ⭐ ✨ ⭐ ✨</div>
+      <button type="button" class="celebration-close" onclick="event.stopPropagation(); hideGoalCelebration()">متابعة 🎉</button>
+    </div>
+  </div>
+
   <!-- ==================================================== -->
   <!-- ⚙️ JAVASCRIPT ENGINE -->
   <!-- ==================================================== -->
@@ -601,5 +655,6 @@
   <script src="js/10-crud.js"></script>
   <script src="js/11-admin-tables.js"></script>
   <script src="js/12-boot.js"></script>
+  <script src="js/13-features.js"></script>
 </body>
 </html>

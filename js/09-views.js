@@ -41,7 +41,7 @@
                 '<div class="relative w-20 h-28 flex flex-col items-center justify-end ' + (isTop ? 'shining-jar' : '') + '">' +
                   (isTop ? '<span class="absolute -top-3 text-2xl z-20 animate-pulse">👑</span>' : '') +
                   '<div class="w-16 h-20 bg-gradient-to-br from-white/30 to-white/10 rounded-2xl border-2 ' + (isTop ? 'border-amber-400 bg-amber-400/20' : 'border-white/40') + ' backdrop-blur-sm p-1.5 flex flex-col justify-between items-center shadow-lg relative overflow-hidden">' +
-                    '<span class="text-2xl mt-1">' + (kid.avatar || '👦') + '</span>' +
+                    '<span class="text-3xl mt-1">' + (kid.avatar || '👦') + '</span>' +
                     '<span class="text-[9px] font-black ' + (isTop ? 'text-amber-300' : 'text-emerald-300') + '">' + bal + ' ₺</span>' +
                     '<div class="absolute bottom-0 inset-x-0 h-3 bg-white/20 blur-[1px]"></div>' +
                   '</div>' +
@@ -142,6 +142,7 @@
       if (!preservePhysics) {
         reloadJarNotes(false);
       }
+      if (typeof syncDirectInteractionUI === 'function') syncDirectInteractionUI();
     }
 
     window.openChildView = function(kidId) {
@@ -151,6 +152,7 @@
       document.getElementById('childView').style.display = 'block';
       updateAdminUI();
       refreshActiveChildView(false);
+      if (typeof syncDirectInteractionUI === 'function') syncDirectInteractionUI();
     };
 
     window.goToShelf = function() {
@@ -162,6 +164,7 @@
       document.getElementById('shelfView').style.display = 'block';
       renderShelfView();
       updateAdminUI();
+      if (typeof syncDirectInteractionUI === 'function') syncDirectInteractionUI();
     };
 
     function drawMiniJar(canvas, currencies) {

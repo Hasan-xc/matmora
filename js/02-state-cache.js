@@ -3,6 +3,7 @@
       activeKidId: null,
       isAdmin: false,
       isSupabaseConnected: false,
+      directInteraction: true,
       kids: [],
       transactions: [],
       jars: []
@@ -41,6 +42,8 @@
           var parsedJ = JSON.parse(jr);
           if (Array.isArray(parsedJ)) state.jars = parsedJ;
         }
+        var di = localStorage.getItem('kp_direct_interaction');
+        if (di !== null) state.directInteraction = di !== 'false';
       } catch (e) {}
     }
 
