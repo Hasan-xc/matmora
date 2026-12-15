@@ -235,6 +235,9 @@
         canvas.style.touchAction = on ? 'none' : '';
         canvas.style.cursor = on ? 'grab' : 'default';
       }
+      if (typeof updateShelfScrollUI === 'function') {
+        setTimeout(updateShelfScrollUI, 80);
+      }
     };
 
     window.setDirectInteraction = function(on) {

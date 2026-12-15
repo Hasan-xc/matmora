@@ -182,7 +182,9 @@
           <span id="depositShelfHint">🪙 انقر على العملة للإيداع الفوري في السحابة والجار:</span>
         </span>
 
-        <div class="w-full flex items-center gap-3 overflow-x-auto py-2.5 px-2 no-scrollbar scroll-smooth" id="depositCoinsContainer">
+        <div class="currency-shelf-wrap">
+          <button type="button" id="shelfArrowRight" class="shelf-arrow shelf-arrow-right" aria-label="عرض العملات السابقة" onclick="scrollCurrencyShelf('right')">›</button>
+          <div class="w-full flex items-center gap-3 overflow-x-auto py-2.5 px-2 no-scrollbar" id="depositCoinsContainer">
           <div onclick="handleShelfMoneyClick(event, 1)" data-amount="1" class="money-shelf-item" title="1 ليرة">
             <div class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-300 via-amber-500 to-amber-700 border-2 border-slate-200 flex flex-col items-center justify-center text-amber-950 font-black shadow-lg">
               <span class="text-[7px] leading-none">☪</span>
@@ -232,6 +234,8 @@
               <div class="text-[5px] text-fuchsia-200">İKİ YÜZ LİRA</div>
             </div>
           </div>
+          </div>
+          <button type="button" id="shelfArrowLeft" class="shelf-arrow shelf-arrow-left" aria-label="عرض المزيد من العملات" onclick="scrollCurrencyShelf('left')">‹</button>
         </div>
       </div>
 

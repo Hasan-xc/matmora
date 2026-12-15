@@ -209,6 +209,8 @@
         locked: true,
         timer: null,
         selection: null,
+        swipeMode: false,
+        swipeLastX: evt.clientX,
         startedAt: Date.now()
       };
       shelfPress = press;
@@ -229,21 +231,116 @@
       }, LID_LONG_PRESS_MS);
     }
 
+    function getShelfLeftScrollSign(el) {
+      if (!el) return -1;
+      if (el._leftScrollSign === 1 || el._leftScrollSign === -1) return el._leftScrollSign;
+      var sign = -1;
+      try {
+        var dir = window.getComputedStyle ? window.getComputedStyle(el).direction : 'rtl';
+        if (dir === 'rtl') {
+          var orig = el.scrollLeft;
+          el.scrollLeft = orig - 1;
+          var canNeg = el.scrollLeft !== orig;
+          el.scrollLeft = orig;
+          if (canNeg) {
+            sign = -1;
+          } else {
+            el.scrollLeft = orig + 1;
+            var canPos = el.scrollLeft !== orig;
+            el.scrollLeft = orig;
+            sign = canPos ? 1 : -1;
+          }
+        }
+      } catch (e) {}
+      el._leftScrollSign = sign;
+      return sign;
+    }
+
+    function scrollCurrencyShelf(direction) {
+      var el = document.getElementById('depositCoinsContainer');
+      if (!el) return;
+      var leftSign = getShelfLeftScrollSign(el);
+      var step = Math.max(160, Math.min(230, Math.round(el.clientWidth * 0.62)));
+      var goLeft = direction === 'left' || direction === -1;
+      el.scrollBy({ left: leftSign * (goLeft ? step : -step), behavior: 'smooth' });
+      setTimeout(updateShelfScrollUI, 340);
+    }
+    window.scrollCurrencyShelf = scrollCurrencyShelf;
+
+    function updateShelfScrollUI() {
+      var el = document.getElementById('depositCoinsContainer');
+      var leftBtn = document.getElementById('shelfArrowLeft');
+      var rightBtn = document.getElementById('shelfArrowRight');
+      if (!el) return;
+      var maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      var hasOverflow = maxScroll > 6;
+      var leftSign = hasOverflow ? getShelfLeftScrollSign(el) : -1;
+      var pos = Math.max(0, Math.min(maxScroll, el.scrollLeft * leftSign));
+
+      if (leftBtn) {
+        var leftDisabled = !hasOverflow || pos >= maxScroll - 3;
+        leftBtn.disabled = leftDisabled;
+        leftBtn.classList.toggle('is-disabled', leftDisabled);
+        leftBtn.style.display = hasOverflow ? 'flex' : 'none';
+      }
+      if (rightBtn) {
+        var rightDisabled = !hasOverflow || pos <= 3;
+        rightBtn.disabled = rightDisabled;
+        rightBtn.classList.toggle('is-disabled', rightDisabled);
+        rightBtn.style.display = hasOverflow ? 'flex' : 'none';
+      }
+    }
+    window.updateShelfScrollUI = updateShelfScrollUI;
+
     function onShelfPointerMove(evt) {
       if (!shelfPress || evt.pointerId !== shelfPress.pointerId) return;
       evt.preventDefault();
       shelfPress.x = evt.clientX;
       shelfPress.y = evt.clientY;
 
-      if (!shelfPress.selection) {
-        var dx = evt.clientX - shelfPress.startX;
-        var dy = evt.clientY - shelfPress.startY;
-        if (Math.sqrt(dx * dx + dy * dy) > LID_MOVE_CANCEL_PX) {
-          cancelShelfInteraction();
+      if (shelfPress.selection) {
+        updateShelfGhostPosition(shelfPress, evt.clientX, evt.clientY);
+        return;
+      }
+
+      var dx = evt.clientX - shelfPress.startX;
+      var dy = evt.clientY - shelfPress.startY;
+      var absX = Math.abs(dx);
+      var absY = Math.abs(dy);
+
+      if (shelfPress.swipeMode) {
+        var shelf = document.getElementById('depositCoinsContainer');
+        if (shelf) {
+          var leftSign = getShelfLeftScrollSign(shelf);
+          var deltaX = evt.clientX - shelfPress.swipeLastX;
+          shelfPress.swipeLastX = evt.clientX;
+          if (deltaX !== 0) {
+            shelf.scrollBy({ left: leftSign * deltaX, behavior: 'auto' });
+          }
         }
         return;
       }
-      updateShelfGhostPosition(shelfPress, evt.clientX, evt.clientY);
+
+      // Horizontal swipe before the 3s hold scrolls the banknote shelf
+      if (absX > 12 && absX > absY * 1.15 && (Date.now() - shelfPress.startedAt) < LID_LONG_PRESS_MS) {
+        if (shelfPress.timer) {
+          clearTimeout(shelfPress.timer);
+          shelfPress.timer = null;
+        }
+        shelfPress.item.classList.remove('holding');
+        shelfPress.swipeMode = true;
+        shelfPress.swipeLastX = evt.clientX;
+        var swipeShelf = document.getElementById('depositCoinsContainer');
+        if (swipeShelf) {
+          var swipeSign = getShelfLeftScrollSign(swipeShelf);
+          swipeShelf.scrollBy({ left: swipeSign * dx, behavior: 'auto' });
+        }
+        return;
+      }
+
+      if (Math.sqrt(dx * dx + dy * dy) > LID_MOVE_CANCEL_PX) {
+        cancelShelfInteraction();
+      }
     }
 
     function onShelfPointerUp(evt) {
@@ -251,6 +348,12 @@
       var press = shelfPress;
       if (evt.type === 'pointercancel') {
         cancelShelfInteraction();
+        return;
+      }
+      if (press.swipeMode) {
+        cleanupShelfPress(press, false);
+        closeJarLid();
+        window._suppressShelfClickUntil = Date.now() + 450;
         return;
       }
       if (press.selection) {
@@ -303,6 +406,26 @@
         })(items[i]);
       }
 
+      var shelf = document.getElementById('depositCoinsContainer');
+      if (shelf) {
+        shelf.addEventListener('scroll', function() {
+          if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(window.updateShelfScrollUI);
+          } else {
+            window.updateShelfScrollUI();
+          }
+        }, { passive: true });
+        shelf.addEventListener('wheel', function(evt) {
+          var maxScroll = shelf.scrollWidth - shelf.clientWidth;
+          if (maxScroll <= 2) return;
+          var amount = Math.abs(evt.deltaX) > Math.abs(evt.deltaY) ? evt.deltaX : evt.deltaY;
+          if (!amount) return;
+          evt.preventDefault();
+          var leftSign = getShelfLeftScrollSign(shelf);
+          shelf.scrollBy({ left: leftSign * amount, behavior: 'auto' });
+        }, { passive: false });
+      }
+
       window.addEventListener('pointermove', onShelfPointerMove, { passive: false });
       window.addEventListener('pointerup', onShelfPointerUp);
       window.addEventListener('pointercancel', onShelfPointerUp);
@@ -312,6 +435,10 @@
       document.addEventListener('visibilitychange', function() {
         if (document.hidden && shelfPress) cancelShelfInteraction();
       });
+      window.addEventListener('resize', function() {
+        setTimeout(window.updateShelfScrollUI, 120);
+      });
+      setTimeout(window.updateShelfScrollUI, 200);
     }
 
     initShelfDirectInteraction();
