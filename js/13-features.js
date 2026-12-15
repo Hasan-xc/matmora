@@ -220,12 +220,12 @@
       var hint = document.getElementById('jarInteractionHint');
       if (hint) {
         hint.style.display = (on && state.activeKidId) ? 'flex' : 'none';
-        hint.textContent = on ? '✋ اضغط ٣ ثوانٍ على ورقة ثم اسحبها إلى الجرة • وحرّك النقود بداخلها' : '';
+        hint.textContent = on ? '✋ اضغط ثانية واحدة على ورقة ثم اسحبها إلى الجرة • وحرّك النقود بداخلها' : '';
       }
       var shelfHint = document.getElementById('depositShelfHint');
       if (shelfHint) {
         shelfHint.textContent = on
-          ? '🪙 اضغط مطولاً ٣ ثوانٍ على العملة ثم اسحبها إلى داخل الجرة:'
+          ? '🪙 اضغط مطولاً ثانية واحدة على العملة ثم اسحبها إلى داخل الجرة:'
           : '🪙 انقر على العملة للإيداع الفوري في السحابة والجار:';
       }
       var childView = document.getElementById('childView');
@@ -234,9 +234,6 @@
       if (canvas) {
         canvas.style.touchAction = on ? 'none' : '';
         canvas.style.cursor = on ? 'grab' : 'default';
-      }
-      if (typeof updateShelfScrollUI === 'function') {
-        setTimeout(updateShelfScrollUI, 80);
       }
     };
 

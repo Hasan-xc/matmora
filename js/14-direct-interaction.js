@@ -1,6 +1,6 @@
     // --- 14. Direct Interaction: Long-press banknote pick + animated jar lid ---
 
-    var LID_LONG_PRESS_MS = 3000;
+    var LID_LONG_PRESS_MS = 1000;
     var LID_MOVE_CANCEL_PX = 18;
     var shelfPress = null;
 
@@ -256,42 +256,6 @@
       return sign;
     }
 
-    function scrollCurrencyShelf(direction) {
-      var el = document.getElementById('depositCoinsContainer');
-      if (!el) return;
-      var leftSign = getShelfLeftScrollSign(el);
-      var step = Math.max(160, Math.min(230, Math.round(el.clientWidth * 0.62)));
-      var goLeft = direction === 'left' || direction === -1;
-      el.scrollBy({ left: leftSign * (goLeft ? step : -step), behavior: 'smooth' });
-      setTimeout(updateShelfScrollUI, 340);
-    }
-    window.scrollCurrencyShelf = scrollCurrencyShelf;
-
-    function updateShelfScrollUI() {
-      var el = document.getElementById('depositCoinsContainer');
-      var leftBtn = document.getElementById('shelfArrowLeft');
-      var rightBtn = document.getElementById('shelfArrowRight');
-      if (!el) return;
-      var maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-      var hasOverflow = maxScroll > 6;
-      var leftSign = hasOverflow ? getShelfLeftScrollSign(el) : -1;
-      var pos = Math.max(0, Math.min(maxScroll, el.scrollLeft * leftSign));
-
-      if (leftBtn) {
-        var leftDisabled = !hasOverflow || pos >= maxScroll - 3;
-        leftBtn.disabled = leftDisabled;
-        leftBtn.classList.toggle('is-disabled', leftDisabled);
-        leftBtn.style.display = hasOverflow ? 'flex' : 'none';
-      }
-      if (rightBtn) {
-        var rightDisabled = !hasOverflow || pos <= 3;
-        rightBtn.disabled = rightDisabled;
-        rightBtn.classList.toggle('is-disabled', rightDisabled);
-        rightBtn.style.display = hasOverflow ? 'flex' : 'none';
-      }
-    }
-    window.updateShelfScrollUI = updateShelfScrollUI;
-
     function onShelfPointerMove(evt) {
       if (!shelfPress || evt.pointerId !== shelfPress.pointerId) return;
       evt.preventDefault();
@@ -321,7 +285,7 @@
         return;
       }
 
-      // Horizontal swipe before the 3s hold scrolls the banknote shelf
+      // Horizontal swipe before the 1s hold scrolls the banknote shelf
       if (absX > 12 && absX > absY * 1.15 && (Date.now() - shelfPress.startedAt) < LID_LONG_PRESS_MS) {
         if (shelfPress.timer) {
           clearTimeout(shelfPress.timer);
@@ -364,7 +328,7 @@
         closeJarLid();
         if (wasQuickTap && state.isAdmin && state.directInteraction) {
           window._suppressShelfClickUntil = Date.now() + 450;
-          window.showStatusToast('اضغط مطولاً ٣ ثوانٍ على الورقة ثم اسحبها للجرة ✋');
+          window.showStatusToast('اضغط لمدة ثانية واحدة على الورقة ثم اسحبها للجرة ✋');
         }
       }
     }
@@ -380,7 +344,7 @@
         return;
       }
       if (state.directInteraction) {
-        window.showStatusToast('اضغط مطولاً ٣ ثوانٍ على الورقة ثم اسحبها للجرة ✋');
+        window.showStatusToast('اضغط لمدة ثانية واحدة على الورقة ثم اسحبها للجرة ✋');
         return;
       }
       if (typeof window.depositMoney === 'function') {
@@ -408,13 +372,6 @@
 
       var shelf = document.getElementById('depositCoinsContainer');
       if (shelf) {
-        shelf.addEventListener('scroll', function() {
-          if (window.requestAnimationFrame) {
-            window.requestAnimationFrame(window.updateShelfScrollUI);
-          } else {
-            window.updateShelfScrollUI();
-          }
-        }, { passive: true });
         shelf.addEventListener('wheel', function(evt) {
           var maxScroll = shelf.scrollWidth - shelf.clientWidth;
           if (maxScroll <= 2) return;
@@ -435,10 +392,6 @@
       document.addEventListener('visibilitychange', function() {
         if (document.hidden && shelfPress) cancelShelfInteraction();
       });
-      window.addEventListener('resize', function() {
-        setTimeout(window.updateShelfScrollUI, 120);
-      });
-      setTimeout(window.updateShelfScrollUI, 200);
     }
 
     initShelfDirectInteraction();
